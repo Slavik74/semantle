@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>קרוב</title>
+<meta name="description" content="משחק ניחושים יומי: מוצאים מילה סודית לפי קרבה במשמעות.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #edf1f4;
+  --surface: #f8fafb;
+  --ink: #17212b;
+  --muted: #566672;
+  --line: #c6d1d9;
+  --accent: #1f5f7a;
+  --t0: #c3d9e6;
+  --t1: #f3d78b;
+  --t2: #f0a766;
+  --t3: #e8794f;
+  --t4: #7cc38f;
+  --serif: "Frank Ruhl Libre", "David", "Times New Roman", serif;
+  --sans: "Heebo", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #12191f;
+    --surface: #1a242c;
+    --ink: #e8eef2;
+    --muted: #9db0bd;
+    --line: #2e3d48;
+    --accent: #7cc0dc;
+    --t0: #27475c;
+    --t1: #6b5518;
+    --t2: #8f4a17;
+    --t3: #a63a1b;
+    --t4: #2f7a45;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.wrap { width: 100%; max-width: 34rem; margin: 0 auto; padding: 0 1rem; }
+header { padding-top: 1.25rem; }
+h1 {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 2.75rem;
+  line-height: 1;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+#sub { margin: 0.35rem 0 0; color: var(--muted); }
+.tools { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 1rem 0 0.5rem; }
+.tools button {
+  font: inherit; font-size: 0.9rem;
+  color: var(--ink); background: transparent;
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 0.35rem 0.9rem; cursor: pointer;
+}
+.tools button:hover { border-color: var(--accent); }
+main { flex: 1; padding-bottom: 1rem; }
+ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.9rem;
+  padding: 0.3rem 0.85rem;
+  border-radius: 6px;
+  background:
+    linear-gradient(to left, var(--c) var(--w), transparent var(--w)),
+    var(--surface);
+  border: 1px solid var(--line);
+}
+.row.t0 { --c: var(--t0); } .row.t1 { --c: var(--t1); } .row.t2 { --c: var(--t2); }
+.row.t3 { --c: var(--t3); } .row.t4 { --c: var(--t4); }
+.row .w { font-family: var(--serif); font-weight: 700; font-size: 1.3rem; line-height: 1.2; overflow-wrap: anywhere; }
+.row .s { font-variant-numeric: tabular-nums; font-size: 0.95rem; }
+.row .r { font-variant-numeric: tabular-nums; font-size: 0.85rem; font-weight: 700; min-width: 4.2rem; text-align: left; }
+.row.last { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lastbox { margin: 0.75rem 0 1rem; }
+.lastbox:empty { display: none; }
+.rule { border: 0; border-top: 1px solid var(--line); margin: 0 0 1rem; }
+.end {
+  margin: 0 0 1rem; padding: 1rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+}
+.end h2 { font-family: var(--serif); font-size: 1.5rem; margin: 0 0 0.25rem; }
+.end p { margin: 0.25rem 0; }
+.end .near { color: var(--muted); font-size: 0.9rem; }
+.end .actions { display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; }
+.end button, form button {
+  font: inherit; font-weight: 500;
+  background: var(--accent); color: var(--paper);
+  border: 0; border-radius: 6px; padding: 0.6rem 1.1rem; cursor: pointer;
+}
+.end button.quiet { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+form.bar {
+  position: sticky; bottom: 0;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  padding-top: 0.6rem;
+  padding-bottom: calc(0.6rem + env(safe-area-inset-bottom, 0px));
+}
+form .inner { display: flex; gap: 0.5rem; }
+input {
+  flex: 1; min-width: 0;
+  font: inherit; font-size: 1.125rem;
+  color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 6px;
+  padding: 0.55rem 0.8rem;
+}
+input:disabled, form button:disabled { opacity: 0.5; }
+#msg { min-height: 1.5rem; margin: 0 0 0.35rem; font-size: 0.9rem; color: var(--muted); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.empty { color: var(--muted); padding: 1rem 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .row.last { animation: pop 0.25s ease-out; }
+  @keyframes pop { from { transform: scale(0.97); } to { transform: scale(1); } }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>קרוב</h1>
+    <p id="sub">טוען...</p>
+  </header>
+  <nav class="tools" aria-label="פעולות">
+    <button type="button" id="hintBtn">רמז</button>
+    <button type="button" id="giveBtn">אני מוותר</button>
+    <button type="button" id="randBtn">משחק אקראי</button>
+  </nav>
+</div>
+
+<main class="wrap">
+  <div id="empty" class="empty">
+    נחשו מילה. כל ניחוש מקבל ציון קרבה למילה הסודית לפי המשמעות: ככל שהציון גבוה יותר, אתם קרובים יותר.
+    ניחושים בין 1,000 המילים הקרובות ביותר מקבלים גם דירוג.
+  </div>
+  <div id="end" class="end" hidden></div>
+  <div id="last" class="lastbox" aria-live="polite"></div>
+  <hr class="rule" id="rule" hidden>
+  <ol id="list"></ol>
+</main>
+
+<form class="bar" id="f" autocomplete="off">
+  <div class="wrap">
+    <p id="msg" role="status" aria-live="polite"></p>
+    <div class="inner">
+      <input id="inp" type="text" lang="he" dir="rtl" enterkeyhint="send"
+             autocapitalize="off" autocorrect="off" spellcheck="false"
+             aria-label="הניחוש שלכם" placeholder="כתבו מילה" disabled>
+      <button type="submit" id="go" disabled>נחש</button>
+    </div>
+  </div>
+</form>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const NIKUD = /[\u0591-\u05C7]/g;
+const PREFIXES = "והבכלמש";
+const NEAR = 1000;
+
+let meta, index = new Map();
+let vals, order, rankOf, secretIdx;
+let dateKey = "", isRandom = false;
+let state = { g: [], h: 0, done: false, gaveUp: false };
+let giveTimer = null;
+
+/* ---------- עזרים ---------- */
+function fnv(s) { // חייב להיות זהה ל-fnv ב-export_site.py
+  let h = 0x811c9dc5;
+  for (const c of new TextEncoder().encode(s)) { h ^= c; h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, "0");
+}
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function addDays(key, n) {
+  const d = new Date(key + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+function dayNumber(key) {
+  return Math.round((new Date(key + "T00:00:00Z") - new Date(meta.start + "T00:00:00Z")) / 864e5);
+}
+function prettyDate(key) {
+  return new Date(key + "T00:00:00Z").toLocaleDateString("he-IL", { day: "numeric", month: "long", timeZone: "UTC" });
+}
+function store(op, k, v) {
+  try {
+    if (op === "get") return JSON.parse(localStorage.getItem(k));
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch (e) { /* אחסון חסום: ממשיכים בלי שמירה */ }
+  return null;
+}
+const save = () => store("set", "kerov:" + dateKey, state);
+function say(t) { $("#msg").textContent = t || ""; }
+
+/* ---------- נתוני החידה ---------- */
+const simOf = (i) => vals[i] / 65535 * 2 - 1;
+const posOf = (i) => rankOf[i];
+
+async function loadPuzzle(key) {
+  const res = await fetch(`d/${fnv(meta.salt + key)}.bin`);
+  if (!res.ok) throw new Error("missing");
+  vals = new Uint16Array(await res.arrayBuffer());
+  if (vals.length !== meta.words.length) throw new Error("bad size");
+  order = Uint32Array.from({ length: vals.length }, (_, i) => i);
+  order.sort((a, b) => vals[b] - vals[a] || a - b);
+  rankOf = new Uint32Array(vals.length);
+  for (let p = 0; p < order.length; p++) rankOf[order[p]] = p;
+  secretIdx = order[0];
+}
+
+async function startGame(key, random) {
+  clearTimeout(giveTimer);
+  $("#giveBtn").textContent = "אני מוותר";
+  dateKey = key; isRandom = random;
+  try {
+    await loadPuzzle(key);
+  } catch (e) {
+    $("#sub").textContent = "אין חידה לתאריך הזה";
+    $("#empty").textContent = "אין חידה זמינה להיום. אפשר לשחק משחק אקראי.";
+    $("#empty").hidden = false;
+    lockInput(true);
+    return;
+  }
+  state = store("get", "kerov:" + key) || { g: [], h: 0, done: false, gaveUp: false };
+  $("#sub").textContent = random ? `משחק אקראי · חידה ${dayNumber(key) + 1}` : `החידה של ${prettyDate(key)}`;
+  render();
+  say("");
+  if (!state.done) { lockInput(false); $("#inp").focus({ preventScroll: true }); }
+}
+
+function randomKey() {
+  // רק ימים עד היום (או כולם, אם האתר מתחיל בעתיד), ורק כאלה שעוד לא הסתיימו
+  const today = todayKey();
+  let max = meta.days - 1;
+  if (dayNumber(today) >= 0) max = Math.min(max, dayNumber(today));
+  const open = [];
+  for (let n = 0; n <= max; n++) {
+    const key = addDays(meta.start, n);
+    const s = store("get", "kerov:" + key);
+    if (!s || !s.done) open.push(key);
+  }
+  return open.length ? open[Math.floor(Math.random() * open.length)] : null;
+}
+
+function playRandom() {
+  if (!meta) return;
+  const key = randomKey();
+  if (!key) { say("סיימתם את כל החידות הזמינות. חזרו מחר לחידה חדשה."); return; }
+  startGame(key, true);
+}
+
+/* ---------- ניחושים ---------- */
+function resolve(raw) {
+  const g = raw.replace(NIKUD, "").replace(/["'״׳]/g, "").trim();
+  if (index.has(g)) return g;
+  for (const n of [1, 2]) { // "והכלב" -> "כלב"
+    if (g.length > n + 2 && [...g.slice(0, n)].every((c) => PREFIXES.includes(c)) && index.has(g.slice(n))) return g.slice(n);
+  }
+  return null;
+}
+
+function addGuess(word) {
+  state.g.push(word);
+  if (index.get(word) === secretIdx) { state.done = true; }
+  save();
+  render();
+}
+
+function onSubmit(e) {
+  e.preventDefault();
+  if (state.done) return;
+  const raw = $("#inp").value;
+  if (!raw.trim()) return;
+  const w = resolve(raw);
+  if (!w) { say("המילה לא ברשימה. נסו צורה אחרת, למשל יחיד ובלי קידומת."); return; }
+  if (state.g.includes(w)) { say(`כבר ניחשתם את "${w}".`); $("#inp").select(); return; }
+  say(w !== raw.trim() ? `חישבתי את "${raw.trim()}" כ"${w}".` : "");
+  $("#inp").value = "";
+  addGuess(w);
+}
+
+function hint() {
+  if (state.done || !vals) return;
+  const near = state.g.map((w) => posOf(index.get(w))).filter((p) => p > 0 && p <= NEAR);
+  const target = near.length ? Math.max(1, Math.floor(Math.min(...near) / 2)) : 500;
+  const used = new Set(state.g.map((w) => index.get(w)));
+  for (let d = 0; d < order.length; d++) {
+    for (const p of [target + d, target - d]) {
+      if (p >= 1 && p < order.length && !used.has(order[p])) {
+        state.h++;
+        say(`רמז: "${meta.words[order[p]]}" נמצא בדירוג ${p}.`);
+        addGuess(meta.words[order[p]]);
+        return;
+      }
+    }
+  }
+}
+
+function giveUp() {
+  if (state.done || !vals) return;
+  const btn = $("#giveBtn");
+  if (btn.dataset.armed !== "1") {
+    btn.dataset.armed = "1"; btn.textContent = "בטוחים? לחצו שוב";
+    giveTimer = setTimeout(() => { btn.dataset.armed = ""; btn.textContent = "אני מוותר"; }, 4000);
+    return;
+  }
+  clearTimeout(giveTimer); btn.dataset.armed = ""; btn.textContent = "אני מוותר";
+  state.done = true; state.gaveUp = true; save(); render();
+}
+
+/* ---------- תצוגה ---------- */
+function lockInput(lock) { $("#inp").disabled = lock; $("#go").disabled = lock; }
+
+function rowEl(word, isLast) {
+  const i = index.get(word), sim = simOf(i), pos = posOf(i);
+  const tier = i === secretIdx ? 4 : pos <= 10 ? 3 : pos <= 100 ? 2 : pos <= NEAR ? 1 : 0;
+  const pct = Math.max(3, Math.min(100, (sim - 0.05) / 0.75 * 100));
+  const li = document.createElement("li");
+  li.className = `row t${tier}` + (isLast ? " last" : "");
+  li.style.setProperty("--w", pct.toFixed(1) + "%");
+  const w = document.createElement("span"); w.className = "w"; w.textContent = word;
+  const s = document.createElement("span"); s.className = "s"; s.textContent = (sim * 100).toFixed(2);
+  const r = document.createElement("span"); r.className = "r";
+  r.textContent = i === secretIdx ? "נמצאה!" : pos <= NEAR ? `${pos}/${NEAR}` : "";
+  li.append(w, s, r);
+  return li;
+}
+
+function render() {
+  const list = $("#list"), last = $("#last"), end = $("#end");
+  list.replaceChildren(); last.replaceChildren();
+  $("#empty").hidden = state.g.length > 0;
+  $("#rule").hidden = state.g.length === 0;
+  if (state.g.length) {
+    const lw = state.g[state.g.length - 1];
+    const lastRow = rowEl(lw, false); last.append(lastRow);
+    const sorted = [...state.g].sort((a, b) => vals[index.get(b)] - vals[index.get(a)]);
+    for (const w of sorted) list.append(rowEl(w, w === lw));
+  }
+  end.hidden = !state.done;
+  if (state.done) { renderEnd(end); lockInput(true); }
+}
+
+function btn(text, fn, quiet) {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = text; b.onclick = fn;
+  if (quiet) b.className = "quiet";
+  return b;
+}
+
+function renderEnd(box) {
+  box.replaceChildren();
+  const secret = meta.words[secretIdx];
+  const n = state.g.length;
+  const h2 = document.createElement("h2");
+  h2.textContent = state.gaveUp ? `המילה הייתה "${secret}"` : `מצאתם את "${secret}"`;
+  const p = document.createElement("p");
+  p.textContent = state.gaveUp ? (n ? `ניחשתם ${n} פעמים.` : "לא ניחשתם אף מילה.") : `${n} ניחושים` + (state.h ? `, מתוכם ${state.h} רמזים.` : ".");
+  const near = document.createElement("p"); near.className = "near";
+  near.textContent = "המילים הקרובות ביותר: " + [...order.slice(1, 11)].map((i) => meta.words[i]).join(", ");
+  const actions = document.createElement("div"); actions.className = "actions";
+  if (!state.gaveUp) actions.append(btn("שתף", share));
+  actions.append(btn("משחק אקראי", playRandom, true));
+  box.append(h2, p, near, actions);
+}
+
+async function share() {
+  const text = `קרוב · חידה ${dayNumber(dateKey) + 1}\nמצאתי את המילה ב-${state.g.length} ניחושים` + (state.h ? ` (${state.h} רמזים)` : "");
+  try {
+    if (navigator.share) { await navigator.share({ text }); return; }
+    await navigator.clipboard.writeText(text);
+    say("הועתק ללוח.");
+  } catch (e) { /* המשתמש ביטל */ }
+}
+
+/* ---------- אתחול ---------- */
+async function init() {
+  $("#f").addEventListener("submit", onSubmit);
+  $("#hintBtn").onclick = hint;
+  $("#giveBtn").onclick = giveUp;
+  $("#randBtn").onclick = playRandom;
+  try {
+    meta = await (await fetch("vocab.json")).json();
+  } catch (e) {
+    $("#sub").textContent = "לא ניתן לטעון את נתוני המשחק";
+    say("אם פתחתם את הקובץ ישירות מהמכשיר, צריך להריץ אותו דרך שרת, למשל python -m http.server.");
+    return;
+  }
+  meta.words.forEach((w, i) => index.set(w, i));
+  startGame(todayKey(), false);
+}
+init();
+</script>
+</body>
+</html>
